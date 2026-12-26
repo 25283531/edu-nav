@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { withBase } from '../../lib/paths';
 import { SITE_CONFIG } from '../../data/taxonomy';
 ---
 
@@ -10,8 +11,8 @@ import { SITE_CONFIG } from '../../data/taxonomy';
   <div class="mx-auto max-w-5xl px-4 py-8 sm:px-6">
     <div class="no-print mb-6">
       <nav class="mb-3 text-xs text-slate-500">
-        <a href="/" class="hover:text-teal-700">首页</a> /
-        <a href="/tools/" class="hover:text-teal-700">免费工具</a> /
+        <a href={withBase('/')} class="hover:text-teal-700">首页</a> /
+        <a href={withBase('/tools/')} class="hover:text-teal-700">免费工具</a> /
         <span class="text-slate-800">田字格字帖生成器</span>
       </nav>
       <h1 class="text-2xl font-extrabold text-slate-900">✍️ 同步生字田字格字帖生成器</h1>

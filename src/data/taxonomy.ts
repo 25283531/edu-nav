@@ -2,8 +2,8 @@ export const SITE_CONFIG = {
   name: '童学导航',
   tagline: '面向中国家长的免费与开源儿童教育资源库',
   description: '严选国内可直连的免费儿童教育网站、GitHub 开源早教项目及免登录 A4 打印小工具，帮家长告别广告与焦虑，低成本做好居家启蒙与辅导。',
-  githubRepo: 'https://github.com/your-username/kids-edu-nav',
-  contactEmail: 'hello@example.com',
+  githubRepo: 'https://github.com/25283531/edu-nav',
+  contactEmail: '',
 };
 
 export interface TaxonomyItem {

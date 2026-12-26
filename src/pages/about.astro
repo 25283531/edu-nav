@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/paths';
 import { SITE_CONFIG } from '../data/taxonomy';
 ---
 
@@ -19,7 +20,7 @@ import { SITE_CONFIG } from '../data/taxonomy';
       </ol>
       <h2>定期维护机制</h2>
       <p>
-        本站采用 Astro 静态架构与自动化外链巡检脚本，定期检测每个收录站点的访问状态。如果你有更好的免费儿童教育网站或开源项目，欢迎随时通过<a href="/submit/" class="text-teal-700 underline">投稿页面</a>分享给更多家庭。
+        本站采用 Astro 静态架构与自动化外链巡检脚本，定期检测每个收录站点的访问状态。如果你有更好的免费儿童教育网站或开源项目，欢迎随时通过<a href={withBase('/submit/')} class="text-teal-700 underline">投稿页面</a>分享给更多家庭。
       </p>
     </div>
   </div>

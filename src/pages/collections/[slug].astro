@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import { withBase } from '../../lib/paths';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ResourceCard from '../../components/ResourceCard.astro';
 import { CURATED_COLLECTIONS, SITE_CONFIG } from '../../data/taxonomy';
@@ -21,8 +22,8 @@ const { col, items } = Astro.props;
 <BaseLayout title={`${col.title} - ${SITE_CONFIG.name}`} description={col.description}>
   <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
     <nav class="mb-4 text-xs text-slate-500">
-      <a href="/" class="hover:text-teal-700">首页</a> /
-      <a href="/collections/" class="hover:text-teal-700">精选专题</a> /
+      <a href={withBase('/')} class="hover:text-teal-700">首页</a> /
+      <a href={withBase('/collections/')} class="hover:text-teal-700">精选专题</a> /
       <span class="text-slate-800">{col.title}</span>
     </nav>
 

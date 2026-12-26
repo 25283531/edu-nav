@@ -43,7 +43,7 @@ npm run build
 npm run preview
 ```
 
-> 提示：正式上线前请修改 `astro.config.mjs` 中的 `site` 和 `public/robots.txt` 中的域名，以及 `src/data/taxonomy.ts` 中的站点联系信息。
+> 双站部署：主站 Cloudflare Pages（https://edu.250886.xyz），镜像 GitHub Pages（https://25283531.github.io/edu-nav/）。构建时用环境变量 `SITE_URL` / `BASE_PATH` 区分，站内链接统一走 `src/lib/paths.ts` 的 `withBase()`。
 
 ---
 
@@ -94,6 +94,15 @@ npm run check-links
 ---
 
 ## 🐳 部署方式
+
+### 双站同步（当前线上方式）
+
+同一仓库 `main` 分支推送后两边自动发布，无需自有服务器：
+
+- **Cloudflare Pages（主站）**：Git 集成监听 `main`，构建命令 `npm run build`，输出 `dist`，自定义域名 `edu.250886.xyz`（`SITE_URL=https://edu.250886.xyz`、`BASE_PATH=/`）。
+- **GitHub Pages（镜像）**：`.github/workflows/deploy.yml` 自动构建发布（`SITE_URL=https://25283531.github.io`、`BASE_PATH=/edu-nav`）。
+
+canonical 与 OG 始终指向主站，避免双站重复收录。带后端的自研服务（如 DeepTutor）不在本站托管，资源卡片以 IP+端口直连链接形式挂出。
 
 ### 方式 A：Docker 一键部署
 

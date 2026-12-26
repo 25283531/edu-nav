@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import { withBase, PRIMARY_SITE } from '../lib/paths';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ResourceCard from '../components/ResourceCard.astro';
 import SeoJsonLd from '../components/SeoJsonLd.astro';
@@ -23,7 +24,7 @@ const websiteSchema = {
   '@type': 'WebSite',
   name: SITE_CONFIG.name,
   description: SITE_CONFIG.description,
-  url: Astro.site?.href || 'https://kidsnav.example.com',
+  url: PRIMARY_SITE + '/',
 };
 ---
 
@@ -67,7 +68,7 @@ const websiteSchema = {
           <span class="text-slate-400">按学段直达：</span>
           {AGES.map((age) => (
             <a
-              href={`/age/${age.slug}/`}
+              href={withBase(`/age/${age.slug}/`)}
               class="rounded-full border border-slate-200 bg-white px-3 py-1 font-medium text-slate-700 hover:border-teal-400 hover:text-teal-700 transition"
             >
               {age.icon} {age.label}
@@ -85,7 +86,7 @@ const websiteSchema = {
         <h2 class="text-xl font-bold text-slate-900">🛠️ 站内免登录小工具（点开即用 · 支持 A4 打印）</h2>
         <p class="mt-1 text-sm text-slate-500">纯浏览器本地运行，无广告无水印，手机和电脑都能直接给孩子练</p>
       </div>
-      <a href="/tools/" class="shrink-0 text-sm font-medium text-teal-700 hover:underline">
+      <a href={withBase('/tools/')} class="shrink-0 text-sm font-medium text-teal-700 hover:underline">
         全部工具 →
       </a>
     </div>
@@ -93,7 +94,7 @@ const websiteSchema = {
     <div class="mt-4 grid gap-4 md:grid-cols-3">
       {BUILTIN_TOOLS.map((tool) => (
         <a
-          href={tool.url}
+          href={withBase(tool.url)}
           class="group flex flex-col justify-between rounded-2xl border border-teal-200/80 bg-gradient-to-br from-teal-50/70 to-white p-5 shadow-xs transition hover:-translate-y-0.5 hover:border-teal-400 hover:shadow-md"
         >
           <div>
@@ -200,13 +201,13 @@ const websiteSchema = {
         <h2 class="text-xl font-bold text-slate-900">📚 家长精选专题合集</h2>
         <p class="mt-1 text-sm text-slate-500">按真实居家学习场景打包整理，可直接转发给家人或班级群</p>
       </div>
-      <a href="/collections/" class="text-sm font-medium text-teal-700 hover:underline">查看全部 →</a>
+      <a href={withBase('/collections/')} class="text-sm font-medium text-teal-700 hover:underline">查看全部 →</a>
     </div>
 
     <div class="mt-4 grid gap-4 md:grid-cols-2">
       {CURATED_COLLECTIONS.map((col) => (
         <a
-          href={`/collections/${col.slug}/`}
+          href={withBase(`/collections/${col.slug}/`)}
           class="group rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-teal-300 hover:shadow-md"
         >
           <span class="inline-block rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700 group-hover:bg-teal-50 group-hover:text-teal-700">
@@ -226,7 +227,7 @@ const websiteSchema = {
       <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {SUBJECTS.map((sub) => (
           <a
-            href={`/category/${sub.slug}/`}
+            href={withBase(`/category/${sub.slug}/`)}
             class="flex items-start gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-3 hover:border-teal-200 hover:bg-teal-50/40 transition"
           >
             <span class="text-xl">{sub.icon}</span>

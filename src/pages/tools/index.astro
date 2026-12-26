@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { withBase } from '../../lib/paths';
 import { BUILTIN_TOOLS, SITE_CONFIG } from '../../data/taxonomy';
 ---
 
@@ -16,7 +17,7 @@ import { BUILTIN_TOOLS, SITE_CONFIG } from '../../data/taxonomy';
     <div class="mt-8 grid gap-5 md:grid-cols-3">
       {BUILTIN_TOOLS.map((tool) => (
         <a
-          href={tool.url}
+          href={withBase(tool.url)}
           class="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xs transition hover:-translate-y-0.5 hover:border-teal-400 hover:shadow-md"
         >
           <div>

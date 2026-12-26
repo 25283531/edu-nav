@@ -7,7 +7,7 @@ import { SITE_CONFIG } from '../data/taxonomy';
   <div class="mx-auto max-w-2xl px-4 py-10 sm:px-6">
     <h1 class="text-2xl font-extrabold text-slate-900">📮 推荐宝藏资源 / 反馈死链</h1>
     <p class="mt-2 text-sm text-slate-600">
-      本站坚持纯静态开源运作。填写下方表单即可一键生成标准 Markdown 投稿内容（可直接发邮件或提交 GitHub Issue），我们核实后将第一时间收录并署名致谢。
+      本站坚持纯静态开源运作。填写下方表单即可一键生成标准 Markdown 投稿内容（可直接提交 GitHub Issue），我们核实后将第一时间收录并署名致谢。
     </p>
 
     <form id="submit-form" class="mt-6 space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
@@ -34,12 +34,12 @@ import { SITE_CONFIG } from '../data/taxonomy';
         <button type="submit" class="rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-700">
           📋 生成投稿内容并复制
         </button>
-        <a id="mailto-link" href={`mailto:${SITE_CONFIG.contactEmail}`} class="rounded-xl border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
-          ✉️ 通过邮件发送
+        <a id="mailto-link" href={`${SITE_CONFIG.githubRepo}/issues/new`} target="_blank" rel="noopener" class="rounded-xl border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+          🐙 通过 GitHub Issue 发送
         </a>
       </div>
       <p id="copy-tip" class="hidden text-xs font-medium text-emerald-700">
-        ✅ 已复制到剪贴板！你可以直接粘贴发送到站长邮箱或 GitHub Issues。
+        ✅ 已复制到剪贴板！你可以直接粘贴到 GitHub Issues 提交。
       </p>
     </form>
   </div>
