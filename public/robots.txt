@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://edu.250886.xyz/sitemap-index.xml
+Sitemap: https://nav.250886.xyz/sitemap-index.xml
