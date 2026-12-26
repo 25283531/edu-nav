@@ -21,6 +21,7 @@ const resources = defineCollection({
     openSource: z.boolean().default(false),
     license: z.string().optional().default(''),
     featured: z.boolean().default(false),
+    pinned: z.boolean().default(false),
     lastVerified: z.string(),
     coverImage: z.string().optional().default(''),
     collections: z.array(z.string()).optional().default([]),

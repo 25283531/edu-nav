@@ -15,6 +15,7 @@ import {
 const allResources = await getCollection('resources');
 // 优先展示站内工具与精选资源
 const sortedResources = allResources.sort((a, b) => {
+  if (a.data.pinned !== b.data.pinned) return a.data.pinned ? -1 : 1;
   if (a.data.featured !== b.data.featured) return a.data.featured ? -1 : 1;
   return b.data.lastVerified.localeCompare(a.data.lastVerified);
 });
