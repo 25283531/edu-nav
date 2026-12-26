@@ -103,7 +103,7 @@ npm run check-links
 - **GitHub Pages（镜像）**：`.github/workflows/deploy.yml` 自动构建发布（`SITE_URL=https://25283531.github.io`、`BASE_PATH=/edu-nav`）。
 - **EdgeOne Makers（正式主站）**：Git 集成监听 `main`，构建命令 `npm run build`，输出 `dist`，自定义域名 `nav.250886.xyz`（`SITE_URL=https://nav.250886.xyz`、`BASE_PATH=/`）。
 
-canonical 与 OG 始终指向主站，避免双站重复收录。带后端的自研服务（如 DeepTutor）不在本站托管，资源卡片以 IP+端口直连链接形式挂出。
+canonical 与 OG 始终指向主站 nav.250886.xyz，避免三站重复收录。带后端的自研服务（如 DeepTutor）不在本站托管，资源卡片以 IP+端口直连链接形式挂出。
 
 ### 方式 A：Docker 一键部署
 
