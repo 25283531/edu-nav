@@ -2,7 +2,7 @@
 title: "DeepTutor AI 学习助手（内测）"
 subtitle: "本站自研部署的开源 AI 辅导工具，注册即可在线体验"
 summary: "基于开源项目 DeepTutor 部署的 AI 学习助手，可围绕教材与资料提问、生成练习与讲解。当前为内测阶段，功能持续完善中。"
-url: "http://152.136.230.132:32127"
+url: "https://152.136.230.132:32127"
 github: "https://github.com/25283531/deeptutor-quota-wrapper-v2"
 selfHostedUrl: ""
 ages: ["grade-4-6", "middle-school"]
