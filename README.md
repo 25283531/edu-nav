@@ -43,7 +43,7 @@ npm run build
 npm run preview
 ```
 
-> 三站部署：主站 Cloudflare Pages（https://edu.250886.xyz），镜像 GitHub Pages（https://25283531.github.io/edu-nav/）与腾讯云 EdgeOne Makers（https://nav.250886.xyz，全球不含大陆区域免备案）。构建时用环境变量 `SITE_URL` / `BASE_PATH` 区分，站内链接统一走 `src/lib/paths.ts` 的 `withBase()`。
+> 三站部署：国内推广入口腾讯云 EdgeOne Makers（https://nav.250886.xyz，全球不含大陆区域免备案；2026-12-26 联通手机流量实测速度可，Cloudflare 主站基本打不开），主站 Cloudflare Pages（https://edu.250886.xyz），镜像 GitHub Pages（https://25283531.github.io/edu-nav/）。构建时用环境变量 `SITE_URL` / `BASE_PATH` 区分，站内链接统一走 `src/lib/paths.ts` 的 `withBase()`。
 
 ---
 
