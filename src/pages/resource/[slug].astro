@@ -1,0 +1,306 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ResourceCard from '../../components/ResourceCard.astro';
+import SeoJsonLd from '../../components/SeoJsonLd.astro';
+import {
+  SITE_CONFIG,
+  ACCESS_MAP,
+  PRICING_MAP,
+  DEVICE_MAP,
+  getAgeBySlug,
+  getSubjectBySlug,
+} from '../../data/taxonomy';
+
+export async function getStaticPaths() {
+  const resources = await getCollection('resources');
+  return resources.map((entry) => ({
+    params: { slug: entry.id.replace(/\.md$/, '') },
+    props: { entry, allResources: resources },
+  }));
+}
+
+const { entry, allResources } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+
+const primarySubject = getSubjectBySlug(data.subjects[0]);
+const ageLabels = data.ages.map((a) => getAgeBySlug(a)?.shortLabel || a).join(' / ');
+const accessInfo = ACCESS_MAP[data.access];
+const pricingInfo = PRICING_MAP[data.pricing];
+const coverSrc = data.coverImage || `/images/covers/${data.subjects[0] || 'habits'}.svg`;
+
+// SEO 自动化 TDK 公式
+const seoTitle = `${data.title}：${pricingInfo.label}${primarySubject?.label || '儿童教育'}工具（适合${ageLabels}） - ${SITE_CONFIG.name}`;
+const seoDescription = `${data.title}是一款适合${ageLabels}的${pricingInfo.label}${primarySubject?.label || ''}资源。实测${accessInfo.label}，${data.loginRequired ? '需注册免费账号' : '免登录即用'}。本文提供直达入口、家长3步上手教程及同类免费替代推荐。`;
+
+// 同类免费替代推荐（按同主学科或同学段匹配，最多 3 个）
+const relatedResources = allResources
+  .filter((r) => r.id !== entry.id)
+  .sort((a, b) => {
+    const aMatch = a.data.subjects.some((s) => data.subjects.includes(s)) ? 2 : 0;
+    const bMatch = b.data.subjects.some((s) => data.subjects.includes(s)) ? 2 : 0;
+    return bMatch - aMatch;
+  })
+  .slice(0, 3);
+
+// 结构化数据：BreadcrumbList + WebApplication + FAQPage
+const siteOrigin = Astro.site?.origin || 'https://kidsnav.example.com';
+const jsonLdGraph: Record<string, unknown>[] = [
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: '首页', item: `${siteOrigin}/` },
+      ...(primarySubject
+        ? [
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: primarySubject.label,
+              item: `${siteOrigin}/category/${primarySubject.slug}/`,
+            },
+          ]
+        : []),
+      {
+        '@type': 'ListItem',
+        position: primarySubject ? 3 : 2,
+        name: data.title,
+        item: Astro.url.href,
+      },
+    ],
+  },
+  {
+    '@type': 'WebApplication',
+    name: data.title,
+    description: data.summary,
+    applicationCategory: 'EducationalApplication',
+    operatingSystem: data.devices.map((d) => DEVICE_MAP[d]).join(', '),
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'CNY',
+    },
+    audience: {
+      '@type': 'EducationalAudience',
+      educationalRole: 'student',
+    },
+  },
+];
+
+if (data.faqs.length > 0) {
+  jsonLdGraph.push({
+    '@type': 'FAQPage',
+    mainEntity: data.faqs.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.a,
+      },
+    })),
+  });
+}
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': jsonLdGraph,
+};
+---
+
+<BaseLayout title={seoTitle} description={seoDescription} ogImage={coverSrc}>
+  <SeoJsonLd slot="head" schema={structuredData} />
+
+  <div class="mx-auto max-w-4xl px-4 py-8 sm:px-6" data-pagefind-body>
+    <!-- 1. 面包屑导航 -->
+    <nav aria-label="面包屑" class="mb-5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+      <a href="/" class="hover:text-teal-700">首页</a>
+      <span>/</span>
+      {primarySubject && (
+        <>
+          <a href={`/category/${primarySubject.slug}/`} class="hover:text-teal-700">
+            {primarySubject.label}
+          </a>
+          <span>/</span>
+        </>
+      )}
+      <span class="font-medium text-slate-800">{data.title}</span>
+    </nav>
+
+    <!-- 2. 首屏核心卡片 -->
+    <section class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xs">
+      <div class="p-6 sm:p-8">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 font-medium text-emerald-700">
+            ✅ {data.lastVerified} 实测可用
+          </span>
+          <span class={`rounded-full px-2.5 py-1 font-medium ${accessInfo.badgeClass}`}>
+            {accessInfo.label}
+          </span>
+          <span class={`rounded-full px-2.5 py-1 font-medium ${pricingInfo.badgeClass}`}>
+            {pricingInfo.label}
+          </span>
+          {!data.loginRequired && (
+            <span class="rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-700">免登录即用</span>
+          )}
+          {data.openSource && (
+            <span class="rounded-full bg-purple-100 px-2.5 py-1 font-medium text-purple-800">
+              开源 {data.license ? `(${data.license})` : ''}
+            </span>
+          )}
+        </div>
+
+        <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+          {data.title}
+        </h1>
+        <p class="mt-2 text-base font-medium text-teal-800">{data.subtitle}</p>
+        <p class="mt-3 text-sm leading-relaxed text-slate-600">{data.summary}</p>
+
+        <!-- 行动按钮 -->
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+          {data.selfHostedUrl && (
+            <a
+              href={data.selfHostedUrl}
+              class="inline-flex items-center gap-2 rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white shadow-xs hover:bg-teal-700 transition"
+            >
+              🚀 在本站免费直接使用
+            </a>
+          )}
+          {data.url && (
+            <a
+              href={data.url}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              class={`inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition ${
+                data.selfHostedUrl
+                  ? 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                  : 'bg-teal-600 text-white shadow-xs hover:bg-teal-700'
+              }`}
+            >
+              🌐 直达官方网站 ↗
+            </a>
+          )}
+          {data.github && (
+            <a
+              href={data.github}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
+            >
+              📦 查看开源仓库 ↗
+            </a>
+          )}
+        </div>
+      </div>
+
+      <!-- 界面预览图 -->
+      <div class="border-t border-slate-100 bg-slate-50 p-4 sm:px-8 sm:py-6">
+        <img
+          src={coverSrc}
+          alt={`${data.title} 免费${primarySubject?.label || '儿童教育'}资源预览图`}
+          class="w-full rounded-2xl border border-slate-200/80 object-cover max-h-72"
+          loading="lazy"
+        />
+      </div>
+    </section>
+
+    <!-- 3. 家长速览参数表（高扫读效率 + GEO/AI 抓取友好） -->
+    <section class="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+      <h2 class="text-lg font-bold text-slate-900">📋 家长 10 秒速览表</h2>
+      <div class="mt-4 overflow-x-auto">
+        <table class="w-full border-collapse text-left text-sm">
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <th class="w-32 py-3 pr-4 font-semibold text-slate-500">适用年龄</th>
+              <td class="py-3 text-slate-800">
+                <div class="flex flex-wrap gap-2">
+                  {data.ages.map((ageSlug) => {
+                    const age = getAgeBySlug(ageSlug);
+                    return age ? (
+                      <a href={`/age/${age.slug}/`} class="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700 hover:text-teal-700">
+                        {age.label}
+                      </a>
+                    ) : null;
+                  })}
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <th class="py-3 pr-4 font-semibold text-slate-500">涵盖学科</th>
+              <td class="py-3 text-slate-800">
+                <div class="flex flex-wrap gap-2">
+                  {data.subjects.map((subSlug) => {
+                    const sub = getSubjectBySlug(subSlug);
+                    return sub ? (
+                      <a href={`/category/${sub.slug}/`} class="rounded-md bg-teal-50 px-2 py-0.5 text-xs font-medium text-teal-800 hover:underline">
+                        {sub.icon} {sub.label}
+                      </a>
+                    ) : null;
+                  })}
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <th class="py-3 pr-4 font-semibold text-slate-500">免费范围</th>
+              <td class="py-3 text-slate-800">{data.pricingNote}</td>
+            </tr>
+            <tr>
+              <th class="py-3 pr-4 font-semibold text-slate-500">账号要求</th>
+              <td class="py-3 text-slate-800">{data.loginRequired ? '需要注册免费账号保存进度' : '无需注册登录，打开即用'}</td>
+            </tr>
+            <tr>
+              <th class="py-3 pr-4 font-semibold text-slate-500">界面语言</th>
+              <td class="py-3 text-slate-800">{data.language}</td>
+            </tr>
+            <tr>
+              <th class="py-3 pr-4 font-semibold text-slate-500">推荐设备</th>
+              <td class="py-3 text-slate-800">
+                {data.devices.map((d) => DEVICE_MAP[d]).join(' / ')}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. 核心评测与 3 步上手教程 -->
+    <article class="mt-8 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs prose-edu">
+      <Content />
+    </article>
+
+    <!-- 5. 高频 FAQ 区块 -->
+    {data.faqs.length > 0 && (
+      <section class="mt-8 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs">
+        <h2 class="text-lg font-bold text-slate-900">❓ 家长常见问题（FAQ）</h2>
+        <div class="mt-4 divide-y divide-slate-100">
+          {data.faqs.map((faq) => (
+            <details class="group py-3.5" open>
+              <summary class="flex cursor-pointer list-none items-center justify-between font-semibold text-slate-900 text-sm sm:text-base">
+                <span>{faq.q}</span>
+                <span class="ml-3 text-slate-400 transition group-open:rotate-180">▾</span>
+              </summary>
+              <p class="mt-2.5 text-sm leading-relaxed text-slate-600">{faq.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <!-- 反馈纠错条 -->
+    <div class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-100/70 px-5 py-4 text-xs text-slate-600">
+      <span>发现链接打不开、开始收费或有更好的用法技巧？欢迎帮其他家长避坑：</span>
+      <a href={`/submit/?report=${encodeURIComponent(data.title)}`} class="font-semibold text-teal-700 hover:underline">
+        反馈链接状态 / 提交纠错 →
+      </a>
+    </div>
+
+    <!-- 6. 同类免费替代推荐 -->
+    <section class="mt-12">
+      <h2 class="text-lg font-bold text-slate-900">🔄 同类免费替代资源推荐</h2>
+      <div class="mt-4 grid gap-4 sm:grid-cols-3">
+        {relatedResources.map((item) => (
+          <ResourceCard entry={item} />
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

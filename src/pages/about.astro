@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../data/taxonomy';
+---
+
+<BaseLayout title={`关于我们 - ${SITE_CONFIG.name}`} description="了解童学导航的建站初衷、选品原则与开源共建方式。">
+  <div class="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+    <div class="rounded-3xl border border-slate-200 bg-white p-6 sm:p-10 shadow-xs prose-edu">
+      <h1 class="text-2xl font-extrabold text-slate-900">关于 {SITE_CONFIG.name}</h1>
+      <p class="mt-4">
+        现在的家长想给孩子找点靠谱的学习资源太难了：搜索引擎前排全是广告和卖课着陆页，网盘群里动辄要转发集赞，很多优秀的外语启蒙站和 GitHub 开源教育项目又因为语言或技术门槛被挡在门外。
+      </p>
+      <h2>我们的 4 条收录底线</h2>
+      <ol>
+        <li><strong>真实免费优先</strong>：优先收录非营利组织、教育机构官方站点及开源项目，若有付费进阶模块，必定在详情页透明标出。</li>
+        <li><strong>家长视角亲测</strong>：不盲目堆砌几百个无效网址，每个收录项目都写清楚适用年龄、国内访问情况和 3 步上手方法。</li>
+        <li><strong>工具直接可用</strong>：把高频刚需的口算打印、田字格字帖、单词听写直接做成免登录网页小工具，让家长打开就能给孩子用。</li>
+        <li><strong>零弹窗零套娃</strong>：不放诱导下载广告，不搞关注公众号回复暗号才能看链接的套路。</li>
+      </ol>
+      <h2>定期维护机制</h2>
+      <p>
+        本站采用 Astro 静态架构与自动化外链巡检脚本，定期检测每个收录站点的访问状态。如果你有更好的免费儿童教育网站或开源项目，欢迎随时通过<a href="/submit/" class="text-teal-700 underline">投稿页面</a>分享给更多家庭。
+      </p>
+    </div>
+  </div>
+</BaseLayout>

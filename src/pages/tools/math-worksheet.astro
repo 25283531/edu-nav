@@ -1,0 +1,201 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../../data/taxonomy';
+---
+
+<BaseLayout
+  title={`免费小学口算题A4生成器（免登录无水印打印） - ${SITE_CONFIG.name}`}
+  description="免费生成一年级到六年级口算练习纸，支持10/20/100以内加减法、表内乘除法及混合运算，支持答案对照与一键A4打印。"
+>
+  <div class="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+    <div class="no-print mb-6">
+      <nav class="mb-3 text-xs text-slate-500">
+        <a href="/" class="hover:text-teal-700">首页</a> /
+        <a href="/tools/" class="hover:text-teal-700">免费工具</a> /
+        <span class="text-slate-800">口算题 A4 生成器</span>
+      </nav>
+      <h1 class="text-2xl font-extrabold text-slate-900">🧮 小学口算题 A4 打印生成器</h1>
+      <p class="mt-1 text-sm text-slate-600">无需注册、零水印。选好题型和数量后，点击“打印 / 导出 PDF”即可直接出纸。</p>
+
+      <!-- 参数控制面板 -->
+      <div class="mt-5 grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <label for="math-mode" class="block text-xs font-semibold text-slate-600">题型与难度</label>
+          <select id="math-mode" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
+            <option value="addsub10">10 以内加减法（学前/一年级）</option>
+            <option value="addsub20" selected>20 以内进退位加减（一年级）</option>
+            <option value="addsub100">100 以内两位数加减（二年级）</option>
+            <option value="mul9">表内乘法 9×9（二年级）</option>
+            <option value="div9">表内除法（二年级）</option>
+            <option value="mix100">100 以内四则混合（三年级+）</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="math-count" class="block text-xs font-semibold text-slate-600">题目数量</label>
+          <select id="math-count" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
+            <option value="20">20 题（每日轻练）</option>
+            <option value="40">40 题（常规练习）</option>
+            <option value="60" selected>60 题（标准一页 A4）</option>
+            <option value="80">80 题（紧凑一页 A4）</option>
+            <option value="100">100 题（速算挑战）</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="math-cols" class="block text-xs font-semibold text-slate-600">排版列数</label>
+          <select id="math-cols" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
+            <option value="3">每行 3 题（大字护眼）</option>
+            <option value="4" selected>每行 4 题（推荐）</option>
+            <option value="5">每行 5 题（高密度）</option>
+          </select>
+        </div>
+
+        <div class="flex flex-col justify-end gap-2">
+          <label class="inline-flex cursor-pointer items-center gap-2 text-xs text-slate-700">
+            <input id="show-answers" type="checkbox" class="rounded border-slate-300 text-teal-600" />
+            在底部附带参考答案
+          </label>
+          <div class="flex gap-2">
+            <button id="btn-generate" type="button" class="flex-1 rounded-xl bg-teal-600 px-3 py-2 text-sm font-semibold text-white hover:bg-teal-700 transition">
+              🔄 换一批题
+            </button>
+            <button id="btn-print" type="button" class="rounded-xl border border-slate-300 bg-slate-900 px-3 py-2 text-sm font-semibold text-white hover:bg-slate-800 transition">
+              🖨️ 打印
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- A4 试卷预览区 -->
+    <div id="worksheet" class="print-sheet mx-auto rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+      <div class="border-b-2 border-slate-800 pb-4 text-center">
+        <h2 id="sheet-title" class="text-xl font-bold text-slate-900">小学生每日口算练习纸</h2>
+        <div class="mt-3 flex flex-wrap justify-center gap-x-8 gap-y-1 text-sm text-slate-700">
+          <span>姓名：____________</span>
+          <span>日期：____月____日</span>
+          <span>用时：____分____秒</span>
+          <span>得分：______ / <span id="sheet-total">60</span></span>
+        </div>
+      </div>
+
+      <div id="questions-grid" class="mt-6 grid grid-cols-4 gap-x-6 gap-y-5 text-base font-medium text-slate-900"></div>
+
+      <div id="answers-section" class="hidden mt-10 border-t border-dashed border-slate-300 pt-5">
+        <h3 class="text-sm font-bold text-slate-700">参考答案（家长核对用）</h3>
+        <div id="answers-grid" class="mt-3 grid grid-cols-6 gap-2 text-xs text-slate-600"></div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  const modeEl = document.getElementById('math-mode') as HTMLSelectElement;
+  const countEl = document.getElementById('math-count') as HTMLSelectElement;
+  const colsEl = document.getElementById('math-cols') as HTMLSelectElement;
+  const showAnswersEl = document.getElementById('show-answers') as HTMLInputElement;
+  const gridEl = document.getElementById('questions-grid')!;
+  const answersSection = document.getElementById('answers-section')!;
+  const answersGrid = document.getElementById('answers-grid')!;
+  const sheetTitle = document.getElementById('sheet-title')!;
+  const sheetTotal = document.getElementById('sheet-total')!;
+
+  const rand = (min: number, max: number) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+  function makeQuestion(mode: string): { expr: string; ans: number } {
+    switch (mode) {
+      case 'addsub10': {
+        if (Math.random() < 0.5) {
+          const a = rand(1, 9);
+          const b = rand(1, 10 - a);
+          return { expr: `${a} + ${b} =`, ans: a + b };
+        }
+        const a = rand(2, 10);
+        const b = rand(1, a);
+        return { expr: `${a} - ${b} =`, ans: a - b };
+      }
+      case 'addsub20': {
+        if (Math.random() < 0.5) {
+          const a = rand(3, 18);
+          const b = rand(2, 20 - a);
+          return { expr: `${a} + ${b} =`, ans: a + b };
+        }
+        const a = rand(11, 20);
+        const b = rand(2, a - 1);
+        return { expr: `${a} - ${b} =`, ans: a - b };
+      }
+      case 'addsub100': {
+        if (Math.random() < 0.5) {
+          const a = rand(12, 85);
+          const b = rand(5, 99 - a);
+          return { expr: `${a} + ${b} =`, ans: a + b };
+        }
+        const a = rand(25, 99);
+        const b = rand(6, a - 5);
+        return { expr: `${a} - ${b} =`, ans: a - b };
+      }
+      case 'mul9': {
+        const a = rand(2, 9);
+        const b = rand(2, 9);
+        return { expr: `${a} × ${b} =`, ans: a * b };
+      }
+      case 'div9': {
+        const b = rand(2, 9);
+        const ans = rand(2, 9);
+        const a = b * ans;
+        return { expr: `${a} ÷ ${b} =`, ans };
+      }
+      default: {
+        const r = Math.random();
+        if (r < 0.35) return makeQuestion('addsub100');
+        if (r < 0.65) return makeQuestion('mul9');
+        if (r < 0.85) return makeQuestion('div9');
+        const a = rand(2, 9);
+        const b = rand(2, 9);
+        const c = rand(5, 30);
+        return { expr: `${a} × ${b} + ${c} =`, ans: a * b + c };
+      }
+    }
+  }
+
+  function render() {
+    const mode = modeEl.value;
+    const count = Number(countEl.value);
+    const cols = Number(colsEl.value);
+    const titleText = modeEl.options[modeEl.selectedIndex].text.split('（')[0];
+
+    sheetTitle.textContent = `${titleText} 口算练习纸`;
+    sheetTotal.textContent = String(count);
+
+    gridEl.className = `mt-6 grid gap-x-6 gap-y-5 font-mono text-base font-medium text-slate-900 ${
+      cols === 3 ? 'grid-cols-3 text-lg' : cols === 5 ? 'grid-cols-5 text-sm' : 'grid-cols-4 text-base'
+    }`;
+
+    const items = Array.from({ length: count }, () => makeQuestion(mode));
+
+    gridEl.innerHTML = items
+      .map(
+        (item, idx) =>
+          `<div class="flex items-baseline gap-1.5 py-0.5"><span class="text-[11px] text-slate-400 select-none">${idx + 1}.</span><span>${item.expr}</span></div>`
+      )
+      .join('');
+
+    answersGrid.innerHTML = items
+      .map((item, idx) => `<div>${idx + 1}. <strong>${item.ans}</strong></div>`)
+      .join('');
+
+    answersSection.classList.toggle('hidden', !showAnswersEl.checked);
+  }
+
+  document.getElementById('btn-generate')?.addEventListener('click', render);
+  document.getElementById('btn-print')?.addEventListener('click', () => window.print());
+  modeEl.addEventListener('change', render);
+  countEl.addEventListener('change', render);
+  colsEl.addEventListener('change', render);
+  showAnswersEl.addEventListener('change', () => {
+    answersSection.classList.toggle('hidden', !showAnswersEl.checked);
+  });
+
+  render();
+</script>

@@ -1,0 +1,77 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../data/taxonomy';
+---
+
+<BaseLayout title={`推荐免费资源 / 反馈死链 - ${SITE_CONFIG.name}`} description="欢迎家长和开源开发者推荐真正好用、免费的儿童教育网站或开源项目，也欢迎反馈失效链接。">
+  <div class="mx-auto max-w-2xl px-4 py-10 sm:px-6">
+    <h1 class="text-2xl font-extrabold text-slate-900">📮 推荐宝藏资源 / 反馈死链</h1>
+    <p class="mt-2 text-sm text-slate-600">
+      本站坚持纯静态开源运作。填写下方表单即可一键生成标准 Markdown 投稿内容（可直接发邮件或提交 GitHub Issue），我们核实后将第一时间收录并署名致谢。
+    </p>
+
+    <form id="submit-form" class="mt-6 space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+      <div>
+        <label class="block text-xs font-semibold text-slate-700">提交类型</label>
+        <select id="f-type" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+          <option value="推荐新资源">🌟 推荐新的免费网站 / 开源项目</option>
+          <option value="链接失效或收费反馈">⚠️ 反馈某个已收录资源失效或变收费</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700">资源名称</label>
+        <input id="f-name" required type="text" placeholder="例如：Starfall / 某某开源识字工具" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700">官网或 GitHub 链接</label>
+        <input id="f-url" type="url" placeholder="https://..." class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700">适用年龄与推荐理由 / 问题描述</label>
+        <textarea id="f-note" rows="4" required placeholder="例如：适合 5-8 岁，国内直连很快，完全免费无广告，孩子每天自己主动玩..." class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
+      </div>
+      <div class="flex flex-wrap gap-3 pt-2">
+        <button type="submit" class="rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-700">
+          📋 生成投稿内容并复制
+        </button>
+        <a id="mailto-link" href={`mailto:${SITE_CONFIG.contactEmail}`} class="rounded-xl border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+          ✉️ 通过邮件发送
+        </a>
+      </div>
+      <p id="copy-tip" class="hidden text-xs font-medium text-emerald-700">
+        ✅ 已复制到剪贴板！你可以直接粘贴发送到站长邮箱或 GitHub Issues。
+      </p>
+    </form>
+  </div>
+</BaseLayout>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const reportTarget = params.get('report');
+  const typeEl = document.getElementById('f-type') as HTMLSelectElement;
+  const nameEl = document.getElementById('f-name') as HTMLInputElement;
+  const urlEl = document.getElementById('f-url') as HTMLInputElement;
+  const noteEl = document.getElementById('f-note') as HTMLTextAreaElement;
+  const tipEl = document.getElementById('copy-tip')!;
+
+  if (reportTarget) {
+    typeEl.value = '链接失效或收费反馈';
+    nameEl.value = reportTarget;
+  }
+
+  document.getElementById('submit-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const text = [
+      `【${typeEl.value}】${nameEl.value}`,
+      `链接：${urlEl.value || '未填'}`,
+      `说明：${noteEl.value}`,
+    ].join('\n');
+
+    try {
+      await navigator.clipboard.writeText(text);
+      tipEl.classList.remove('hidden');
+    } catch {
+      alert(text);
+    }
+  });
+</script>

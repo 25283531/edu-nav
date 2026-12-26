@@ -1,0 +1,14 @@
+# 如果你在 VPS 上使用 Caddy 直接托管构建好的 dist 目录，可参考以下配置：
+kidsnav.yourdomain.com {
+    root * /var/www/kids-edu-nav/dist
+    encode zstd gzip
+    file_server
+
+    @static path /_astro/* /images/*
+    header @static Cache-Control "public, max-age=31536000, immutable"
+
+    handle_errors {
+        rewrite * /404.html
+        file_server
+    }
+}

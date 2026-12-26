@@ -1,0 +1,368 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ResourceCard from '../components/ResourceCard.astro';
+import SeoJsonLd from '../components/SeoJsonLd.astro';
+import {
+  SITE_CONFIG,
+  SUBJECTS,
+  AGES,
+  BUILTIN_TOOLS,
+  CURATED_COLLECTIONS,
+} from '../data/taxonomy';
+
+const allResources = await getCollection('resources');
+// 优先展示站内工具与精选资源
+const sortedResources = allResources.sort((a, b) => {
+  if (a.data.featured !== b.data.featured) return a.data.featured ? -1 : 1;
+  return b.data.lastVerified.localeCompare(a.data.lastVerified);
+});
+
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE_CONFIG.name,
+  description: SITE_CONFIG.description,
+  url: Astro.site?.href || 'https://kidsnav.example.com',
+};
+---
+
+<BaseLayout>
+  <SeoJsonLd slot="head" schema={websiteSchema} />
+
+  <!-- Hero 区域 + 站内即时搜索 -->
+  <section class="border-b border-slate-200 bg-gradient-to-b from-teal-50/80 via-white to-white">
+    <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+      <div class="mx-auto max-w-3xl text-center">
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800">
+          ✨ 收录 {sortedResources.length} 个实测资源 · 零弹窗广告 · 家长居家辅导神器
+        </span>
+        <h1 class="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+          把真正好用的<span class="text-teal-700">免费与开源</span>儿童教育资源，整理给每位家长
+        </h1>
+        <p class="mt-3 text-base leading-relaxed text-slate-600">
+          拒绝割韭菜和网盘套娃。每个资源均标注适用年龄、国内能否直连、是否免费及 3 步上手指南，内置常用 A4 打印学习工具。
+        </p>
+
+        <!-- 搜索框 -->
+        <div class="mt-6 flex items-center rounded-2xl border border-slate-300 bg-white p-1.5 shadow-sm focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-500/20">
+          <span class="pl-3 pr-2 text-slate-400">🔍</span>
+          <input
+            id="quick-search"
+            type="search"
+            placeholder="搜学科、工具或痛点，例如：自然拼读、口算、田字格、编程、物理实验..."
+            class="w-full bg-transparent py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
+          />
+          <button
+            id="clear-filters-btn"
+            type="button"
+            class="hidden shrink-0 rounded-xl bg-slate-100 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-200"
+          >
+            重置筛选
+          </button>
+        </div>
+
+        <!-- 快捷学段入口（直达静态聚合页，利好 SEO） -->
+        <div class="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs">
+          <span class="text-slate-400">按学段直达：</span>
+          {AGES.map((age) => (
+            <a
+              href={`/age/${age.slug}/`}
+              class="rounded-full border border-slate-200 bg-white px-3 py-1 font-medium text-slate-700 hover:border-teal-400 hover:text-teal-700 transition"
+            >
+              {age.icon} {age.label}
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 核心留存钩子：本站内置刚需小工具 -->
+  <section class="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
+    <div class="flex items-end justify-between gap-4">
+      <div>
+        <h2 class="text-xl font-bold text-slate-900">🛠️ 站内免登录小工具（点开即用 · 支持 A4 打印）</h2>
+        <p class="mt-1 text-sm text-slate-500">纯浏览器本地运行，无广告无水印，手机和电脑都能直接给孩子练</p>
+      </div>
+      <a href="/tools/" class="shrink-0 text-sm font-medium text-teal-700 hover:underline">
+        全部工具 →
+      </a>
+    </div>
+
+    <div class="mt-4 grid gap-4 md:grid-cols-3">
+      {BUILTIN_TOOLS.map((tool) => (
+        <a
+          href={tool.url}
+          class="group flex flex-col justify-between rounded-2xl border border-teal-200/80 bg-gradient-to-br from-teal-50/70 to-white p-5 shadow-xs transition hover:-translate-y-0.5 hover:border-teal-400 hover:shadow-md"
+        >
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-2xl">{tool.icon}</span>
+              <span class="rounded-full bg-teal-600 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                {tool.tag}
+              </span>
+            </div>
+            <h3 class="mt-3 text-base font-bold text-slate-900 group-hover:text-teal-700">
+              {tool.title}
+            </h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-slate-600">
+              {tool.desc}
+            </p>
+          </div>
+          <span class="mt-4 inline-flex items-center text-xs font-semibold text-teal-700">
+            立即免费使用 →
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- 多维筛选 + 精选资源网格 -->
+  <section id="directory" class="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs">
+      <!-- 学科筛选 -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="w-16 shrink-0 text-xs font-semibold text-slate-500">核心学科</span>
+        <button data-filter-type="subject" data-filter-value="all" class="filter-chip active-chip rounded-full px-3 py-1 text-xs font-medium transition">
+          全部学科
+        </button>
+        {SUBJECTS.map((sub) => (
+          <button
+            data-filter-type="subject"
+            data-filter-value={sub.slug}
+            class="filter-chip rounded-full px-3 py-1 text-xs font-medium transition"
+          >
+            {sub.icon} {sub.label}
+          </button>
+        ))}
+      </div>
+
+      <!-- 学段筛选 -->
+      <div class="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+        <span class="w-16 shrink-0 text-xs font-semibold text-slate-500">适用学段</span>
+        <button data-filter-type="age" data-filter-value="all" class="filter-chip active-chip rounded-full px-3 py-1 text-xs font-medium transition">
+          全部年龄
+        </button>
+        {AGES.map((age) => (
+          <button
+            data-filter-type="age"
+            data-filter-value={age.slug}
+            class="filter-chip rounded-full px-3 py-1 text-xs font-medium transition"
+          >
+            {age.shortLabel}
+          </button>
+        ))}
+      </div>
+
+      <!-- 家长关心属性快捷勾选 -->
+      <div class="mt-3 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-3 text-xs">
+        <span class="w-16 shrink-0 font-semibold text-slate-500">快速过滤</span>
+        <label class="inline-flex cursor-pointer items-center gap-1.5 text-slate-700">
+          <input type="checkbox" id="only-direct" class="rounded border-slate-300 text-teal-600 focus:ring-teal-500" />
+          仅看国内直连
+        </label>
+        <label class="inline-flex cursor-pointer items-center gap-1.5 text-slate-700">
+          <input type="checkbox" id="only-nologin" class="rounded border-slate-300 text-teal-600 focus:ring-teal-500" />
+          仅看免登录即用
+        </label>
+        <label class="inline-flex cursor-pointer items-center gap-1.5 text-slate-700">
+          <input type="checkbox" id="only-opensource" class="rounded border-slate-300 text-teal-600 focus:ring-teal-500" />
+          仅看开源项目
+        </label>
+        <span id="result-count" class="ml-auto font-medium text-slate-500">
+          共显示 {sortedResources.length} 个资源
+        </span>
+      </div>
+    </div>
+
+    <!-- 资源卡片流 -->
+    <div id="resource-grid" class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {sortedResources.map((entry) => (
+        <ResourceCard entry={entry} />
+      ))}
+    </div>
+
+    <!-- 无结果兜底提示 -->
+    <div id="empty-state" class="hidden mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+      <p class="text-base font-semibold text-slate-700">没有找到完全匹配当前筛选条件的资源</p>
+      <p class="mt-1 text-sm text-slate-500">试试放宽筛选条件，或点击右上角“投稿/纠错”告诉我们你需要什么资源。</p>
+      <button id="empty-reset-btn" type="button" class="mt-4 rounded-xl bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700">
+        查看全部资源
+      </button>
+    </div>
+  </section>
+
+  <!-- 精选专题合集（适合小红书/抖音单篇笔记精准承接） -->
+  <section class="mx-auto max-w-6xl px-4 pt-14 sm:px-6">
+    <div class="flex items-end justify-between">
+      <div>
+        <h2 class="text-xl font-bold text-slate-900">📚 家长精选专题合集</h2>
+        <p class="mt-1 text-sm text-slate-500">按真实居家学习场景打包整理，可直接转发给家人或班级群</p>
+      </div>
+      <a href="/collections/" class="text-sm font-medium text-teal-700 hover:underline">查看全部 →</a>
+    </div>
+
+    <div class="mt-4 grid gap-4 md:grid-cols-2">
+      {CURATED_COLLECTIONS.map((col) => (
+        <a
+          href={`/collections/${col.slug}/`}
+          class="group rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-teal-300 hover:shadow-md"
+        >
+          <span class="inline-block rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700 group-hover:bg-teal-50 group-hover:text-teal-700">
+            {col.badge}
+          </span>
+          <h3 class="mt-2.5 text-lg font-bold text-slate-900 group-hover:text-teal-700">{col.title}</h3>
+          <p class="mt-1 text-sm text-slate-600">{col.subtitle}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- SEO 学科分类内链墙 -->
+  <section class="mx-auto max-w-6xl px-4 pt-14 sm:px-6">
+    <div class="rounded-2xl border border-slate-200 bg-white p-6">
+      <h2 class="text-base font-bold text-slate-900">按学科分类目录浏览</h2>
+      <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {SUBJECTS.map((sub) => (
+          <a
+            href={`/category/${sub.slug}/`}
+            class="flex items-start gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-3 hover:border-teal-200 hover:bg-teal-50/40 transition"
+          >
+            <span class="text-xl">{sub.icon}</span>
+            <div>
+              <span class="block text-sm font-semibold text-slate-800">{sub.label}</span>
+              <span class="mt-0.5 block text-xs text-slate-500 line-clamp-1">{sub.description}</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .filter-chip {
+    background-color: #f1f5f9;
+    color: #475569;
+  }
+  .filter-chip:hover {
+    background-color: #e2e8f0;
+    color: #0f172a;
+  }
+  .filter-chip.active-chip {
+    background-color: #0f766e;
+    color: #ffffff;
+  }
+</style>
+
+<script>
+  const state = {
+    subject: 'all',
+    age: 'all',
+    query: '',
+    onlyDirect: false,
+    onlyNoLogin: false,
+    onlyOpenSource: false,
+  };
+
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('.resource-card'));
+  const searchInput = document.getElementById('quick-search') as HTMLInputElement | null;
+  const onlyDirect = document.getElementById('only-direct') as HTMLInputElement | null;
+  const onlyNoLogin = document.getElementById('only-nologin') as HTMLInputElement | null;
+  const onlyOpenSource = document.getElementById('only-opensource') as HTMLInputElement | null;
+  const resultCount = document.getElementById('result-count');
+  const emptyState = document.getElementById('empty-state');
+  const clearBtn = document.getElementById('clear-filters-btn');
+  const emptyResetBtn = document.getElementById('empty-reset-btn');
+
+  function applyFilters() {
+    let visible = 0;
+    const q = state.query.trim().toLowerCase();
+
+    for (const card of cards) {
+      const subjects = (card.dataset.subjects || '').split(',');
+      const ages = (card.dataset.ages || '').split(',');
+      const title = card.dataset.title || '';
+      const summary = card.dataset.summary || '';
+      const access = card.dataset.access || '';
+      const isOpenSource = card.dataset.opensource === 'true';
+      const isNoLogin = card.dataset.nologin === 'true';
+
+      const matchSubject = state.subject === 'all' || subjects.includes(state.subject);
+      const matchAge = state.age === 'all' || ages.includes(state.age);
+      const matchQuery = !q || title.includes(q) || summary.includes(q);
+      const matchDirect = !state.onlyDirect || access === 'direct';
+      const matchNoLogin = !state.onlyNoLogin || isNoLogin;
+      const matchOS = !state.onlyOpenSource || isOpenSource;
+
+      const show = matchSubject && matchAge && matchQuery && matchDirect && matchNoLogin && matchOS;
+      card.style.display = show ? '' : 'none';
+      if (show) visible++;
+    }
+
+    if (resultCount) resultCount.textContent = `共显示 ${visible} 个资源`;
+    if (emptyState) emptyState.classList.toggle('hidden', visible > 0);
+
+    const hasActive =
+      state.subject !== 'all' ||
+      state.age !== 'all' ||
+      Boolean(q) ||
+      state.onlyDirect ||
+      state.onlyNoLogin ||
+      state.onlyOpenSource;
+    if (clearBtn) clearBtn.classList.toggle('hidden', !hasActive);
+  }
+
+  function resetAll() {
+    state.subject = 'all';
+    state.age = 'all';
+    state.query = '';
+    state.onlyDirect = false;
+    state.onlyNoLogin = false;
+    state.onlyOpenSource = false;
+
+    if (searchInput) searchInput.value = '';
+    if (onlyDirect) onlyDirect.checked = false;
+    if (onlyNoLogin) onlyNoLogin.checked = false;
+    if (onlyOpenSource) onlyOpenSource.checked = false;
+
+    document.querySelectorAll<HTMLButtonElement>('.filter-chip').forEach((btn) => {
+      btn.classList.toggle('active-chip', btn.dataset.filterValue === 'all');
+    });
+    applyFilters();
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('.filter-chip').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const type = btn.dataset.filterType as 'subject' | 'age';
+      const value = btn.dataset.filterValue || 'all';
+      state[type] = value;
+
+      document.querySelectorAll<HTMLButtonElement>(`.filter-chip[data-filter-type="${type}"]`).forEach((b) => {
+        b.classList.toggle('active-chip', b === btn);
+      });
+      applyFilters();
+    });
+  });
+
+  searchInput?.addEventListener('input', (e) => {
+    state.query = (e.target as HTMLInputElement).value;
+    applyFilters();
+  });
+  onlyDirect?.addEventListener('change', () => {
+    state.onlyDirect = onlyDirect.checked;
+    applyFilters();
+  });
+  onlyNoLogin?.addEventListener('change', () => {
+    state.onlyNoLogin = onlyNoLogin.checked;
+    applyFilters();
+  });
+  onlyOpenSource?.addEventListener('change', () => {
+    state.onlyOpenSource = onlyOpenSource.checked;
+    applyFilters();
+  });
+
+  clearBtn?.addEventListener('click', resetAll);
+  emptyResetBtn?.addEventListener('click', resetAll);
+</script>

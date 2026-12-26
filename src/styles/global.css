@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    scroll-behavior: smooth;
+    color: #1e293b;
+    background-color: #f8fafc;
+  }
+}
+
+/* 详情页 Markdown 评测内容排版 */
+.prose-edu h2 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.prose-edu h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #1e293b;
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.prose-edu p {
+  line-height: 1.8;
+  color: #334155;
+  margin-bottom: 1rem;
+}
+
+.prose-edu ul,
+.prose-edu ol {
+  margin-left: 1.25rem;
+  margin-bottom: 1rem;
+  color: #334155;
+  line-height: 1.8;
+}
+
+.prose-edu ul {
+  list-style-type: disc;
+}
+
+.prose-edu ol {
+  list-style-type: decimal;
+}
+
+.prose-edu li {
+  margin-bottom: 0.4rem;
+}
+
+.prose-edu strong {
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.prose-edu blockquote {
+  border-left: 4px solid #0d9488;
+  background-color: #f0fdfa;
+  padding: 0.75rem 1rem;
+  border-radius: 0 0.5rem 0.5rem 0;
+  margin: 1rem 0;
+  color: #115e59;
+}
+
+/* 打印专用样式：隐藏页头页脚和工具控制栏，确保A4纸张干净整洁 */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .print-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+  }
+}
